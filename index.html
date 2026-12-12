@@ -48,7 +48,7 @@ main{max-width:1180px;margin:auto;padding:0 24px 100px}.section{padding:86px 0 2
 .photo-frame-large{height:230px}
 .sound-toggle{position:fixed;right:22px;bottom:22px;z-index:50;border:1px solid #ffd77b99;border-radius:99px;padding:12px 17px;background:linear-gradient(135deg,#ffe49a,#ffae43);color:#50140c;font:800 11px 'Be Vietnam Pro',sans-serif;box-shadow:0 10px 30px #0008;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .sound-toggle:hover{transform:translateY(-3px);box-shadow:0 14px 35px #000a}
-.youtube-audio-frame{position:fixed;left:-240px;top:0;width:200px;height:200px;border:0;opacity:.001;pointer-events:none}
+#musicPlayer{display:none}
 @media(max-width:850px){.photo-frames{grid-template-columns:repeat(2,1fr)}.photo-frame,.photo-frame-large{height:190px}}
 @media(max-width:600px){.photo-ribbon{padding:20px 17px 5px}.photo-ribbon-head{display:block}.photo-ribbon-head p{margin-top:7px}.photo-frames{gap:10px}.photo-frame,.photo-frame-large{height:165px}.photo-frame figcaption b{font-size:13px}.sound-toggle{right:13px;bottom:13px;padding:11px 14px}}
 
@@ -99,7 +99,7 @@ main{max-width:1180px;margin:auto;padding:0 24px 100px}.section{padding:86px 0 2
 <div class="game-end" id="gameEnd"><div class="ending-art" id="endingArt">☀️</div><div class="eyebrow" id="endingEyebrow">KẾT THÚC HÀNH TRÌNH</div><h3 id="endingTitle">Cánh cửa ánh sáng mở ra</h3><p id="endingText"></p><p id="endingScore" style="color:#ffd06b;font-weight:800"></p><button class="btn" id="restartBtn">↻ Đi lại hành trình</button></div></div>
 </section>
 </main>
-<iframe id="musicPlayer" class="youtube-audio-frame" title="Nhạc nền website" width="200" height="200" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+<audio id="musicPlayer" preload="none"></audio>
 <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">♫ Bật nhạc nền</button>
 <footer class="footer"><strong>MINH NGÂN</strong> · Tài liệu đọc mở rộng sau thuyết trình<br>Chủ đề: Sức sống của sử thi · Đăm Săn đi bắt Nữ thần Mặt Trời<br><span style="opacity:.65">Màu sắc và tinh thần thị giác phát triển đồng bộ với website thuyết trình.</span></footer>
 <script>
@@ -147,15 +147,24 @@ render();
 const musicPlayer=document.getElementById('musicPlayer');
 const soundToggle=document.getElementById('soundToggle');
 let musicStarted=false,musicOn=false;
-const musicUrl='https://www.youtube.com/embed/h-nLMvFJJf0?autoplay=1&controls=0&loop=1&playlist=h-nLMvFJJf0&start=53&enablejsapi=1&playsinline=1&rel=0';
+const musicUrl='https://raw.githubusercontent.com/imurmngan/Literature-web-doc/main/sound%20nh%E1%BA%A1c.mp4';
 function startMusic(){
  if(!musicPlayer)return;
- if(!musicStarted){musicPlayer.src=musicUrl;musicStarted=true;}
- else musicPlayer.contentWindow?.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}), '*');
+ if(!musicStarted){
+  musicPlayer.src=musicUrl;
+  musicPlayer.addEventListener('loadedmetadata',()=>{
+   musicPlayer.currentTime=53;
+   musicPlayer.play().catch(()=>{musicOn=false;soundToggle.textContent='♫ Bật nhạc nền';soundToggle.setAttribute('aria-pressed','false');});
+  },{once:true});
+  musicStarted=true;
+ }else{
+  if(musicPlayer.readyState>=1&&musicPlayer.currentTime<53)musicPlayer.currentTime=53;
+  musicPlayer.play().catch(()=>{});
+ }
  musicOn=true;soundToggle.textContent='♫ Nhạc nền: BẬT';soundToggle.setAttribute('aria-pressed','true');
 }
 function pauseMusic(){
- if(musicStarted&&musicPlayer?.contentWindow)musicPlayer.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), '*');
+ musicPlayer.pause();
  musicOn=false;soundToggle.textContent='♫ Nhạc nền: TẮT';soundToggle.setAttribute('aria-pressed','false');
 }
 soundToggle.addEventListener('click',()=>musicOn?pauseMusic():startMusic());
